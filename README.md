@@ -270,3 +270,52 @@ Usually it is enough to mention Pergola once; after that the agent keeps the con
 * [`pergola mcp serve` command reference](https://docs.pergola.cloud/docs/cli/#pergola-mcp-serve)
 * [Access Keys](https://docs.pergola.cloud/docs/operations/accesskeys)
 * [Project Manifest reference](https://docs.pergola.cloud/docs/reference/project-manifest)
+
+## Troubleshooting / Gotchas
+
+#### FrankenPHP crashes with `exec: /usr/local/bin/frankenphp: Operation not permitted` (exit status 126)
+
+Since `solidtime:0.23`, upstream's Docker image ships `/usr/local/bin/frankenphp` with the
+Linux file capability `cap_net_bind_service=ep` (added via `XCADDY_SETCAP=1` in their build;
+removed again by `setcap -r` in `0.20`). Pergola runs containers under `NoNewPrivs: 1` with an
+empty capability bounding set, so the kernel refuses to `execve()` any binary carrying file
+capabilities. Supervisor then crash-loops `octane_0` (`exited: octane_0 (exit status 126; not
+expected)` → `gave up: octane_0 entered FATAL state`), while `scheduler` and `queue` keep
+running because they never exec the frankenphp binary. Note the component can still show as
+`running` on Pergola because supervisord (PID 1) stays alive after octane dies — check
+`supervisorctl status` inside the container, not just the component status.
+
+The fix (see the `app` component in [`pergola.yaml`](pergola.yaml)): wrap the container startup
+in `sh -c`, copy the binary to a writable location as uid 1000 (a plain `cp` strips the
+`security.capability` xattr), prepend that directory to `PATH`, then `exec start-container`.
+Laravel Octane finds the binary via Symfony's `ExecutableFinder`, which searches `PATH` first:
+
+```yaml
+command: ["sh", "-c"]
+args:
+  - |
+    mkdir -p /tmp/bin &&
+    cp /usr/local/bin/frankenphp /tmp/bin/frankenphp &&
+    chmod +x /tmp/bin/frankenphp &&
+    export PATH="/tmp/bin:$PATH" &&
+    exec start-container
+```
+
+An equivalent alternative is a thin `FROM solidtime/solidtime:<tag>` + `USER root` +
+`RUN setcap -r /usr/local/bin/frankenphp` + `USER laravel` Dockerfile. The same failure mode
+applies to **any** image whose entry binary carries file capabilities (e.g. via
+`setcap CAP_NET_BIND_SERVICE=+eip`), not just solidtime/frankenphp.
+
+#### Upgrades: run migrations after releasing a new solidtime version
+
+`migrate:status` inside the `app` component before/after an upgrade to check for pending
+migrations (11 were pending between `0.20` and `0.25`). Either run
+`pergola exec app ... -- php artisan migrate --force` after the release, or set
+`AUTO_DB_MIGRATE: "true"` on the `app` component (supported by the image's `start-container`
+since ~0.23) so migrations run on startup.
+
+#### `MAIL_ENCRYPTION` removed in solidtime v0.25
+
+Laravel no longer reads `MAIL_ENCRYPTION`; TLS is now controlled via `MAIL_REQUIRE_TLS` /
+`MAIL_VERIFY_PEER`. The stale env binding is harmless but can be removed.
+
