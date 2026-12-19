@@ -51,9 +51,25 @@ components:
       - name: QUEUE_CONNECTION
         value: database
       - name: FILESYSTEM_DISK
-        value: local
+        value: s3
       - name: PUBLIC_FILESYSTEM_DISK
-        value: public
+        value: s3
+      - name: S3_ENDPOINT
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud"
+      - name: S3_URL
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud/solidtime"
+      - name: S3_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - name: S3_REGION
+        config-ref: S3_REGION
+        value: "us-east-1"
+      - name: S3_BUCKET
+        config-ref: S3_BUCKET
+        value: "solidtime"
+      - name: S3_ACCESS_KEY_ID
+        config-ref: S3_ACCESS_KEY_ID
+      - name: S3_SECRET_ACCESS_KEY
+        config-ref: S3_SECRET_ACCESS_KEY
       - name: GOTENBERG_HOST
         component-ref: gotenberg
       - name: GOTENBERG_URL
@@ -132,9 +148,25 @@ components:
       - name: QUEUE_CONNECTION
         value: database
       - name: FILESYSTEM_DISK
-        value: local
+        value: s3
       - name: PUBLIC_FILESYSTEM_DISK
-        value: public
+        value: s3
+      - name: S3_ENDPOINT
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud"
+      - name: S3_URL
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud/solidtime"
+      - name: S3_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - name: S3_REGION
+        config-ref: S3_REGION
+        value: "us-east-1"
+      - name: S3_BUCKET
+        config-ref: S3_BUCKET
+        value: "solidtime"
+      - name: S3_ACCESS_KEY_ID
+        config-ref: S3_ACCESS_KEY_ID
+      - name: S3_SECRET_ACCESS_KEY
+        config-ref: S3_SECRET_ACCESS_KEY
       - name: GOTENBERG_HOST
         component-ref: gotenberg
       - name: GOTENBERG_URL
@@ -215,9 +247,25 @@ components:
       - name: QUEUE_CONNECTION
         value: database
       - name: FILESYSTEM_DISK
-        value: local
+        value: s3
       - name: PUBLIC_FILESYSTEM_DISK
-        value: public
+        value: s3
+      - name: S3_ENDPOINT
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud"
+      - name: S3_URL
+        value: "https://s3-pergola-rustfs-dev.apps.pergola.cloud/solidtime"
+      - name: S3_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - name: S3_REGION
+        config-ref: S3_REGION
+        value: "us-east-1"
+      - name: S3_BUCKET
+        config-ref: S3_BUCKET
+        value: "solidtime"
+      - name: S3_ACCESS_KEY_ID
+        config-ref: S3_ACCESS_KEY_ID
+      - name: S3_SECRET_ACCESS_KEY
+        config-ref: S3_SECRET_ACCESS_KEY
       - name: GOTENBERG_HOST
         component-ref: gotenberg
       - name: GOTENBERG_URL
