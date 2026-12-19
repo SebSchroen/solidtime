@@ -4,6 +4,14 @@ components:
     user: 1000
     docker:
       image: solidtime/solidtime:0.25
+    command: ["sh", "-c"]
+    args:
+      - |
+        mkdir -p /tmp/bin &&
+        cp /usr/local/bin/frankenphp /tmp/bin/frankenphp &&
+        chmod +x /tmp/bin/frankenphp &&
+        export PATH="/tmp/bin:$PATH" &&
+        exec start-container
     ports:
       - 8000
     ingresses:
@@ -16,6 +24,8 @@ components:
     env:
       - name: CONTAINER_MODE
         value: http
+      - name: AUTO_DB_MIGRATE
+        value: "true"
       - name: APP_NAME
         value: solidtime
       - name: VITE_APP_NAME
@@ -168,7 +178,7 @@ components:
       - name: APP_ENABLE_REGISTRATION
         config-ref: APP_ENABLE_REGISTRATION
   - name: queue
-    user: 1000 
+    user: 1000
     docker:
       image: solidtime/solidtime:0.25
     storage:
@@ -279,46 +289,54 @@ components:
       file: Dockerfile
     scheduled: "30 16 * * 1-5"
     env:
-    - name: KEY_ID
-      config-ref: KEY_ID 
-    - name: KEY_SECRET
-      config-ref: KEY_SECRET
-    - name: STAGE
-      config-ref: STAGE
-    - name: PROJECT
-      config-ref: PROJECT
-    - name: ENDPOINT
-      config-ref: ENDPOINT
+      - name: KEY_ID
+        config-ref: KEY_ID
+      - name: KEY_SECRET
+        config-ref: KEY_SECRET
+      - name: STAGE
+        config-ref: STAGE
+      - name: PROJECT
+        config-ref: PROJECT
+      - name: ENDPOINT
+        config-ref: ENDPOINT
     command: ["bash", "-c"]
     args:
-    - |
-      echo $PROJECT; \
-      pergola set cli-config --endpoint $ENDPOINT --config default; \   
-      pergola stop component app -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET" ; \
-      pergola stop component queue -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"; \
-      pergola stop component scheduler -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"; \
-      pergola stop component gotenberg -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"
+      - |
+        echo $PROJECT; \
+        pergola set cli-config --endpoint $ENDPOINT --config default; \
+        pergola stop component app -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola stop component queue -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola stop component scheduler -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola stop component gotenberg -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"
   - name: start-solidtime-components
     docker:
       file: Dockerfile
     scheduled: "30 5 * * 1-5"
     env:
-    - name: KEY_ID
-      config-ref: KEY_ID 
-    - name: KEY_SECRET
-      config-ref: KEY_SECRET
-    - name: STAGE
-      config-ref: STAGE
-    - name: PROJECT
-      config-ref: PROJECT
-    - name: ENDPOINT
-      config-ref: ENDPOINT
+      - name: KEY_ID
+        config-ref: KEY_ID
+      - name: KEY_SECRET
+        config-ref: KEY_SECRET
+      - name: STAGE
+        config-ref: STAGE
+      - name: PROJECT
+        config-ref: PROJECT
+      - name: ENDPOINT
+        config-ref: ENDPOINT
     command: ["bash", "-c"]
     args:
-    - |
-      echo $PROJECT; \
-      pergola set cli-config --endpoint $ENDPOINT --config default; \      
-      pergola start component app -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"; \
-      pergola start component queue -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"; \
-      pergola start component scheduler -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET"; \
-      pergola start component gotenberg -p $PROJECT -s $STAGE --access-key "$KEY_ID:$KEY_SECRET";
+      - |
+        echo $PROJECT; \
+        pergola set cli-config --endpoint $ENDPOINT --config default; \
+        pergola start component app -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola start component queue -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola start component scheduler -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET"; \
+        pergola start component gotenberg -p $PROJECT -s $STAGE \
+          --access-key "$KEY_ID:$KEY_SECRET";
